@@ -12,6 +12,7 @@
 #include <functional>
 #include <map>
 #include <span>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -38,6 +39,7 @@ struct BuildResult {
 		size_t tiles = 0, of = 0;
 	};
 	std::vector<Skipped> withoutTerrainTexture;  // terrain tiles left out: no terrain LOD texture is installed for them
+	std::set<std::string> missingTextures;       // textures no mod or archive has: the LOD model parts using them are left out
 };
 
 // The settings that change what any file looks like, for BuildCache.

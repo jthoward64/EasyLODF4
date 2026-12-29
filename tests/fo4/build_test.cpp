@@ -245,6 +245,15 @@ int main()
 		check(moved.written.size() == 2 && std::ranges::all_of(moved.written, [](const std::string& f) { return f.ends_with(".8.0.bto"); }) && moved.removed == 0,
 			"moving one object writes only the tiles it is in");
 
+		check(first.result.missingTextures.empty(), "tells of no missing texture when all are there");
+		assets.files.erase("textures\\lod\\rock_d.dds");
+		const std::set<std::string> gone{"textures\\lod\\rock_d.dds"};
+		check(build().result.missingTextures == gone, "tells which texture is missing");
+		const Run still = build();
+		check(still.written.empty() && still.result.missingTextures == gone, "tells it again when nothing changed");
+		assets.files["textures\\lod\\rock_d.dds"] = grayDds();
+		check(build().result.missingTextures.empty(), "and no longer once it is there");
+
 		opt.atlasTile = 0;
 		const Run changed = build();
 		check(changed.kept == 0 && changed.removed == 3 && std::ranges::none_of(fs::recursive_directory_iterator(out), [](const auto& f) { return f.path().extension() == ".dds"; }),

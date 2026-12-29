@@ -46,6 +46,7 @@ struct ObjectLodStats {
 	size_t generatedModels = 0, generatedEmpty = 0;  // generated models built; full models with nothing left to draw
 	std::set<std::string> emptyModels;               // those full models
 	std::map<std::string, size_t> missingTextures;   // diffuse texture no mod or archive has -> LOD model shapes left out for it
+	std::set<std::string> leftOutTextures;           // the same textures, also of models that were not loaded again
 };
 
 // Generated LOD model settings for Fallout 4: bigger objects only (bounds diagonal x scale: about

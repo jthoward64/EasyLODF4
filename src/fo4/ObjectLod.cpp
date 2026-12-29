@@ -988,6 +988,10 @@ std::map<std::string, std::vector<uint8_t>> buildObjectLod(const world::WorldMod
 		usedModels.assign(used.begin(), used.end());
 	}
 	parallelFor(usedModels.size(), options.threads, [&](size_t i) { models.summary(usedModels[i].first, usedModels[i].second); });
+	for (const auto& [path, swap] : usedModels)
+		for (const auto& [file, stamp] : models.summary(path, swap).deps)
+			if (!stamp && file.ends_with(".dds"))
+				stats.leftOutTextures.insert(file);
 
 	// The texture sheet: every texture a part maps once goes in it (not in test builds, which
 	// draw their own texture).

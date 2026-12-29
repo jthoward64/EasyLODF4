@@ -294,6 +294,7 @@ BuildResult build(const vfs::AssetSource& data, const std::vector<std::pair<std:
 			if (opt.canaryGrass)
 				oo.grass.diffuseOverride = kCanaryTexture;
 			auto objects = buildObjectLod(*model, w.id, w.editorId, *tree, data, oo, st);
+			result.missingTextures.insert(st.leftOutTextures.begin(), st.leftOutTextures.end());
 			if (st.tiles || st.keptTiles) {
 				if (st.keptTiles)
 					say(std::format("{}: objects: {} placed statics, {} tiles rebuilt ({} shapes, {} triangles), {} unchanged ({:.1f} s)", w.editorId, st.refs,
