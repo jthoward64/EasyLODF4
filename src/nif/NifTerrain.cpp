@@ -95,7 +95,7 @@ std::vector<uint8_t> writeTerrainLod(const TerrainLod& tile)
 		shader->softlighting = 0;  // as xLODGen (nifly's defaults are 0.3 / 2)
 		shader->rimlightPower = 0;
 	}
-	shader->textureClampMode = 0;
+	shader->textureClampMode = {};
 	shader->textureSetRef.index = hdr.AddBlock(std::move(texset));
 	land->ShaderPropertyRef()->index = hdr.AddBlock(std::move(shader));
 	const uint32_t landId = hdr.AddBlock(std::move(land));

@@ -1,9 +1,17 @@
 #include "util/MappedFile.h"
-#include <Windows.h>
 #include <utility>
+#ifdef _WIN32
+#include <Windows.h>
+#else
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 namespace lodlite {
 
+#ifdef _WIN32
 MappedFile::MappedFile(const std::filesystem::path& path)
 {
 	HANDLE f = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, nullptr);
@@ -24,6 +32,25 @@ MappedFile::MappedFile(const std::filesystem::path& path)
 	data_ = static_cast<const uint8_t*>(MapViewOfFile(map_, FILE_MAP_READ, 0, 0, 0));
 	ok_ = data_ != nullptr;
 }
+#else
+MappedFile::MappedFile(const std::filesystem::path& path)
+{
+	const int fd = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
+	if (fd < 0)
+		return;
+	struct stat st{};
+	if (::fstat(fd, &st) == 0 && S_ISREG(st.st_mode)) {
+		size_ = static_cast<size_t>(st.st_size);
+		if (size_ == 0)
+			ok_ = true;
+		else if (void* p = ::mmap(nullptr, size_, PROT_READ, MAP_PRIVATE, fd, 0); p != MAP_FAILED) {
+			data_ = static_cast<const uint8_t*>(p);
+			ok_ = true;
+		}
+	}
+	::close(fd);  // the mapping keeps the file
+}
+#endif
 
 MappedFile::~MappedFile() { close(); }
 
@@ -44,12 +71,17 @@ MappedFile& MappedFile::operator=(MappedFile&& o) noexcept
 
 void MappedFile::close()
 {
+#ifdef _WIN32
 	if (data_)
 		UnmapViewOfFile(data_);
 	if (map_)
 		CloseHandle(map_);
 	if (file_)
 		CloseHandle(file_);
+#else
+	if (data_)
+		::munmap(const_cast<uint8_t*>(data_), size_);
+#endif
 	file_ = map_ = nullptr;
 	data_ = nullptr;
 	size_ = 0;
