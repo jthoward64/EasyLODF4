@@ -152,16 +152,7 @@ void prepareOutput(const fs::path& out, fo4::BuildCache& cache)
 		if (!fs::exists(out / kMarker, ec) && !fs::exists(out / "EasyLODF4-readme.txt", ec))
 			throw std::runtime_error("output folder " + pathU8(out) + " is not empty and was not made by EasyLODF4: choose another --out");
 		if (!cache.incremental())
-			for (const char* sub : {"meshes", "textures"}) {
-				if (!fs::is_directory(out / sub, ec))
-					continue;
-				for (auto it = fs::recursive_directory_iterator(out / sub, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec))
-					if (it->is_regular_file(ec)) {
-						std::string rel = pathU8(fs::relative(it->path(), out, ec));
-						std::replace(rel.begin(), rel.end(), '/', '\\');
-						cache.adopt(rel);
-					}
-			}
+			cache.adoptAll();
 	}
 	fs::create_directories(out, ec);
 }

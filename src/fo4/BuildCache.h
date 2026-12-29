@@ -88,6 +88,9 @@ public:
 	// A file already in the folder that the last build (unknown to the cache) made: overwritten in
 	// place if built again (an installed mod's hardlinks stay intact), removed at the end if not.
 	void adopt(const std::string& path);
+	// Adopts every file under the folder's meshes and textures: for a folder known to be ours that
+	// this cache does not know (new settings, or the cache was lost).
+	void adoptAll();
 	// Files a background update made that are held back (not in the folder yet): compared there.
 	void hold(const std::filesystem::path& folder, const std::set<std::string>& paths);
 

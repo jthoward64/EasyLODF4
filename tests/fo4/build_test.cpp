@@ -188,6 +188,8 @@ int main()
 	auto build = [&] {
 		Run run;
 		fo4::BuildCache cache(root / "cache", out, fo4::settingsDigest(opt), false);
+		if (!cache.incremental())
+			cache.adoptAll();
 		fo4::BuildHost host;
 		host.say = [](const std::string& s) { std::printf("        %s\n", s.c_str()); };
 		host.log = stdout;
@@ -242,6 +244,11 @@ int main()
 			std::printf("        wrote %s\n", f.c_str());
 		check(moved.written.size() == 2 && std::ranges::all_of(moved.written, [](const std::string& f) { return f.ends_with(".8.0.bto"); }) && moved.removed == 0,
 			"moving one object writes only the tiles it is in");
+
+		opt.atlasTile = 0;
+		const Run changed = build();
+		check(changed.kept == 0 && changed.removed == 3 && std::ranges::none_of(fs::recursive_directory_iterator(out), [](const auto& f) { return f.path().extension() == ".dds"; }),
+			"other settings build everything again and remove what they no longer make");
 	} catch (const std::exception& e) {
 		check(false, e.what());
 	}

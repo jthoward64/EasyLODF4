@@ -301,6 +301,21 @@ void BuildCache::adopt(const std::string& path)
 	previous_.try_emplace(path, Entry{0, std::numeric_limits<uint64_t>::max()});
 }
 
+void BuildCache::adoptAll()
+{
+	std::error_code ec;
+	for (const char* sub : {"meshes", "textures"}) {
+		if (!fs::is_directory(out_ / sub, ec))
+			continue;
+		for (auto it = fs::recursive_directory_iterator(out_ / sub, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec))
+			if (it->is_regular_file(ec)) {
+				std::string rel = pathU8(fs::relative(it->path(), out_, ec));
+				std::replace(rel.begin(), rel.end(), '/', '\\');
+				adopt(rel);
+			}
+	}
+}
+
 size_t BuildCache::finish(const std::function<bool(const std::string& path)>& remove)
 {
 	std::lock_guard lock(mutex_);
