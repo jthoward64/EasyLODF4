@@ -66,16 +66,6 @@ namespace {
 	}
 }
 
-std::string normalizePath(std::string_view path)
-{
-	std::string r = lowerPath(path);
-	while (r.starts_with('\\'))
-		r.erase(0, 1);
-	if (r.starts_with("data\\"))
-		r.erase(0, 5);
-	return r;
-}
-
 Mo2Assets::Mo2Assets(const Mo2Instance& mo2, const std::vector<std::string>& pluginsInOrder, std::vector<std::string>* problems) : mo2_(mo2)
 {
 	const auto& roots = mo2.searchOrder();

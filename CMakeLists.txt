@@ -40,6 +40,7 @@ add_library(lodlite_core STATIC
 	src/core/world/TerrainLayers.cpp
 	src/core/world/LandWalk.cpp
 	src/core/world/Occlusion.cpp
+	src/core/vfs/AssetSource.cpp
 	src/core/vfs/Mo2Instance.cpp
 	src/core/vfs/Bsa.cpp
 	src/core/vfs/Ba2.cpp
